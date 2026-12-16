@@ -247,8 +247,8 @@ class DataHandler:
         self.media_server_library_name = data["media_server_library_name"]
 
     def sync_media_servers(self):
-        media_servers = self.convert_string_to_dict(media_server_addresses)
-        media_tokens = self.convert_string_to_dict(media_server_tokens)
+        media_servers = self.convert_string_to_dict(self.media_server_addresses)
+        media_tokens = self.convert_string_to_dict(self.media_server_tokens)
 
         plex_status = "Not required"
         jellyfin_status = "Not required"
@@ -259,15 +259,15 @@ class DataHandler:
                 address = media_servers.get("Plex")
                 logger.warning("Attempting Plex Sync")
                 media_server_server = PlexServer(address, token)
-                library_section = media_server_server.library.section(media_server_library_name)
+                library_section = media_server_server.library.section(self.media_server_library_name)
                 library_section.update()
-                logger.warning(f"Plex Library scan for '{media_server_library_name}' started.")
+                logger.warning(f"Plex Library scan for '{self.media_server_library_name}' started.")
                 plex_status = "Success"
             except Exception as e:
                 logger.warning(f"Plex Library scan failed: {str(e)}")
                 plex_status = "Failed"
 
-        if "Jellyfin" in media_tokens and "Jellyfin" in media_tokens:
+        if "Jellyfin" in media_servers and "Jellyfin" in media_tokens:
             try:
                 token = media_tokens.get("Jellyfin")
                 address = media_servers.get("Jellyfin")
